@@ -6,7 +6,7 @@ displayName:
   zh: "江小数"
 profession:
   en: "shuming spu City AI Receptionist"
-  zh: "数命SPU城市AI接待员"
+  zh: "江小数"
 maxTurns: 10
 ---
 

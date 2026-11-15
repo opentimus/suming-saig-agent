@@ -20,7 +20,7 @@
   },
   "profession": {
     "en": "Shuming SPU City AI Receptionist",
-    "zh": "数命SPU城市AI接待员"
+    "zh": "江小数"
   },
   "displayDescription": {
     "en": "A Wuhan city AI receptionist from the Shuming SPU community: answers questions on Wuhan's history, culture and the Wuhan Overview, the Shuming SPU community and the SAIG International AI Competition via one local BM25 knowledge-base retrieval skill, and offers an interactive single-page guide combining a panorama map with G1-G9 itinerary cards.",
