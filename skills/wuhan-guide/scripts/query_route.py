@@ -858,6 +858,8 @@ GUIDE_CARDS_CSS = """
 .gd-cards .gc-day{
   margin:0 0 3px;font-size:15px;font-weight:800;color:#19364c;
   display:flex;align-items:center;gap:9px;
+  /* 标题行右侧有「恢复默认 / 清空」两个按钮，窄屏时整行换行而不是挤爆标题 */
+  flex-wrap:wrap;row-gap:4px;
 }
 .gd-cards .gc-day::before{
   content:"";width:4px;height:16px;border-radius:99px;flex:none;
@@ -872,16 +874,55 @@ GUIDE_CARDS_CSS = """
   box-shadow:0 2px 6px rgba(31,74,99,.24);
 }
 .gd-cards .gc-day-name{font-size:15px;font-weight:800;color:#19364c}
-/* 组卡片右上角「+」：把未在本组的景点加进来 */
-.gd-cards .gc-add{
-  margin-left:auto;flex:none;width:26px;height:26px;padding:0;border-radius:50%;
-  display:inline-flex;align-items:center;justify-content:center;
-  border:1px solid rgba(43,127,184,.3);background:rgba(255,255,255,.94);color:#2b7fb8;
-  font-size:16px;font-weight:700;line-height:1;cursor:pointer;
-  box-shadow:0 2px 8px rgba(31,74,99,.12);
-  transition:background .22s,color .22s,transform .22s cubic-bezier(.2,.8,.2,1);
+/* 组卡片右上角「恢复默认」：丢弃本组在页面内的增删与排序，按原始行程重新排布 */
+.gd-cards .gc-reset{
+  margin-left:auto;flex:none;padding:2px 10px;border-radius:99px;
+  border:1px solid rgba(43,127,184,.34);background:rgba(255,255,255,.92);color:#2b7fb8;
+  font-family:inherit;font-size:10.5px;font-weight:800;letter-spacing:.06em;line-height:1.7;
+  box-shadow:0 2px 8px rgba(31,74,99,.1);cursor:pointer;
+  transition:background .22s,color .22s,border-color .22s,opacity .22s;
 }
-.gd-cards .gc-add:hover{background:linear-gradient(140deg,#55b6e8,#2b7fb8);color:#fff;transform:rotate(90deg)}
+.gd-cards .gc-reset:hover:not(:disabled){
+  background:linear-gradient(140deg,rgba(85,182,232,.2),rgba(230,154,50,.14));
+  border-color:rgba(43,127,184,.62);color:#1f6c9d;
+}
+.gd-cards .gc-reset:focus-visible{outline:2px solid #df8e2e;outline-offset:2px}
+/* 本组没有页面内改动时禁用：点了也不会有变化 */
+.gd-cards .gc-reset:disabled{opacity:.4;cursor:default;box-shadow:none}
+.gd-cards .gc-reset.is-done{
+  background:#2b7fb8;border-color:#2b7fb8;color:#fff;opacity:1;
+}
+/* 组卡片右上角「清空」：删掉本组全部景点卡片，橙金警示色与「×」一致 */
+.gd-cards .gc-clear{
+  margin-left:6px;flex:none;padding:2px 10px;border-radius:99px;
+  border:1px solid rgba(201,116,28,.34);background:rgba(255,255,255,.92);color:#c9741c;
+  font-family:inherit;font-size:10.5px;font-weight:800;letter-spacing:.06em;line-height:1.7;
+  box-shadow:0 2px 8px rgba(31,74,99,.1);cursor:pointer;
+  transition:background .22s,color .22s,border-color .22s,opacity .22s;
+}
+.gd-cards .gc-clear:hover:not(:disabled){background:#c9741c;border-color:#c9741c;color:#fff}
+.gd-cards .gc-clear:focus-visible{outline:2px solid #df8e2e;outline-offset:2px}
+/* 本组已经没有卡片时禁用 */
+.gd-cards .gc-clear:disabled{opacity:.4;cursor:default;box-shadow:none}
+/* 清空后组内提示：可用「+ 添加景点」补充或「恢复默认」回退 */
+.gd-cards .gc-cleared{
+  margin:10px 0 2px;padding:14px 12px;border-radius:11px;text-align:center;
+  border:1px dashed rgba(201,116,28,.32);background:rgba(255,255,255,.6);
+  font-size:11px;font-weight:600;color:#9aabb4;line-height:1.7;
+}
+/* 组卡片最下方一行「+ 添加景点」：把未在本组的景点加进来 */
+.gd-cards .gc-add{
+  margin:10px 0 2px;width:100%;padding:8px 10px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  border:1px dashed rgba(43,127,184,.42);background:rgba(255,255,255,.72);color:#2b7fb8;
+  font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.04em;line-height:1.5;
+  cursor:pointer;
+  transition:background .22s,color .22s,border-color .22s;
+}
+.gd-cards .gc-add:hover{
+  background:linear-gradient(140deg,rgba(85,182,232,.18),rgba(230,154,50,.12));
+  border-color:rgba(43,127,184,.62);color:#1f6c9d;
+}
 .gd-cards .gc-add:focus-visible{outline:2px solid #df8e2e;outline-offset:2px}
 .gd-cards .gc-grid{display:grid;grid-template-columns:1fr;gap:0;margin-top:6px}
 .gd-cards .gc-card{
@@ -945,9 +986,9 @@ GUIDE_CARDS_CSS = """
   padding:10px;text-align:center;margin-top:0;grid-column:2 / 4;grid-row:1 / -1;align-self:center;
 }
 .gd-cards .gc-foot{font-size:10.5px;line-height:1.7;color:#8aa0aa;margin:6px 0 0}
-/* 「+」展开的候选景点面板 */
+/* 「+ 添加景点」展开的候选面板：锚在组底部按钮上方，向上展开 */
 .gd-cards .gc-picker{
-  position:absolute;right:16px;top:46px;z-index:6;width:min(320px,88%);
+  position:absolute;right:16px;bottom:56px;z-index:6;width:min(320px,88%);
   max-height:290px;display:flex;flex-direction:column;
   border-radius:16px;border:1px solid rgba(255,255,255,.96);
   background:rgba(255,255,255,.98);box-shadow:0 20px 46px rgba(20,52,72,.26);
@@ -986,7 +1027,8 @@ GUIDE_CARDS_CSS = """
    row-gap:6px;padding:10px 0;
  }
  .gd-cards .gc-thumbs,.gd-cards .gc-nopic{grid-column:1;grid-row:auto;max-width:100%;margin-top:6px;align-self:auto}
- .gd-cards .gc-picker{right:10px;top:42px;width:min(300px,94%)}
+ .gd-cards .gc-picker{right:10px;bottom:52px;width:min(300px,94%)}
+ .gd-cards .gc-reset,.gd-cards .gc-clear{padding:2px 8px;font-size:10px}
 }
 """
 

@@ -1019,13 +1019,100 @@ __GUIDE_CARDS_CSS__
     drawer.classList.add("gd-attn");
     window.setTimeout(() => drawer.classList.remove("gd-attn"), 2400);
   });
-  /* ---- 行程卡片编辑：每组可增删景点，改动只作用于当前页面 ---- */
-  const spotPool = new Map();
+  /* ---- 行程卡片编辑：每组可增删景点，改动只作用于当前页面 ----
+     候选景点取自页内数据块 #guideSpotsData（含全部 9 条线路），而不是 DOM 里已渲染的卡片：
+     只选中 G1/G2 时，本页只有这两组卡片，靠 DOM 取候选就只能拿到 G1/G2 的景点，
+     无法添加 G3–G9 的景点。 */
+  const allSpots = (() => {
+    const holder = document.getElementById("guideSpotsData");
+    if(!holder) return [];
+    try{
+      const payload = JSON.parse(holder.textContent || "{}");
+      return (payload.spots || []).map(spot => ({
+        name: String(spot.name || "").trim(),
+        type: String(spot.type || "").trim(),
+        desc: String(spot.desc || "").trim(),
+        area: String(spot.area || "").trim(),
+        routes: Array.isArray(spot.routes) ? spot.routes.slice() : []
+      })).filter(spot => spot.name);
+    }catch(err){
+      console.warn("景点数据解析失败，「+」无法添加景点。", err);
+      return [];
+    }
+  })();
   const cardList = sec => Array.prototype.slice.call(sec.querySelectorAll(".gc-card"));
   const cardName = card => {
     const h = card.querySelector(".gc-card-h h3");
     return h ? h.textContent.trim() : "";
   };
+  /* ---- 每组「恢复默认」：删掉本组在页面内的增删与拖动，按生成时的原始行程重新排布 ----
+     快照取自生成器产出的原始 DOM（早于「×」控件注入），不依赖接口再取一次数据。 */
+  function groupSignature(sec){
+    return cardList(sec).map(cardName).join("\u0001");
+  }
+  function snapshotGroup(sec){
+    const grid = sec.querySelector(".gc-grid");
+    const sub = sec.querySelector(".gc-sub");
+    if(!grid) return;
+    sec._gcBase = { cards: grid.innerHTML, sub: sub ? sub.innerHTML : "" };
+    sec._gcSig = groupSignature(sec);
+    /* 本线时长是组属性，清空后临时不显示，但补回景点时要能还原 */
+    const hours = sub && /本线时长：([^｜]*)/.exec(sub.textContent);
+    sec._gcHours = hours ? hours[1].trim() : "";
+  }
+  /* 两个组级按钮的可用态：「恢复默认」只在有改动时可点，「清空」只在还有卡片时可点 */
+  function updateGroupBtns(sec){
+    const resetBtn = sec.querySelector(".gc-reset");
+    if(resetBtn && sec._gcBase) resetBtn.disabled = groupSignature(sec) === sec._gcSig;
+    const clearBtn = sec.querySelector(".gc-clear");
+    if(clearBtn) clearBtn.disabled = cardList(sec).length === 0;
+  }
+  /* 组内卡片全部移除后补一句提示，避免只剩标题与「+ 添加景点」看着像渲染失败 */
+  function syncCleared(sec){
+    const grid = sec.querySelector(".gc-grid");
+    if(!grid) return;
+    const hint = grid.querySelector(".gc-cleared");
+    if(cardList(sec).length){
+      if(hint) hint.remove();
+      return;
+    }
+    if(hint) return;
+    const tip = document.createElement("p");
+    tip.className = "gc-cleared";
+    tip.textContent = "本组景点已清空：可用「+ 添加景点」补充，或点「恢复默认」回到原始行程。";
+    grid.appendChild(tip);
+  }
+  function resetGroup(sec){
+    const grid = sec.querySelector(".gc-grid");
+    if(!sec._gcBase || !grid) return;
+    if(sec._gcPicker) sec._gcPicker.hidden = true;
+    grid.innerHTML = sec._gcBase.cards;
+    const sub = sec.querySelector(".gc-sub");
+    if(sub) sub.innerHTML = sec._gcBase.sub;
+    addRowControls(sec);
+    renumber(sec);
+    updateGroupBtns(sec);
+    const btn = sec.querySelector(".gc-reset");
+    if(!btn) return;
+    btn.textContent = "已恢复";
+    btn.classList.add("is-done");
+    window.clearTimeout(sec._gcResetTimer);
+    sec._gcResetTimer = window.setTimeout(() => {
+      btn.textContent = "恢复默认";
+      btn.classList.remove("is-done");
+    }, 1400);
+  }
+  /* ---- 每组「清空」：删掉本组全部景点卡片，任一片区／时长信息随之重算 ----
+     只清本组，可用「恢复默认」一键回退；不调接口、不写 localStorage。 */
+  function clearGroup(sec){
+    const grid = sec.querySelector(".gc-grid");
+    if(!grid || !cardList(sec).length) return;
+    if(sec._gcPicker) sec._gcPicker.hidden = true;
+    cardList(sec).forEach(card => card.remove());
+    renumber(sec);
+    updateSub(sec);
+    updateGroupBtns(sec);
+  }
   function renumber(sec){
     cardList(sec).forEach((card, i) => {
       const num = card.querySelector(".gc-num");
@@ -1034,9 +1121,26 @@ __GUIDE_CARDS_CSS__
   }
   function updateSub(sec){
     const sub = sec.querySelector(".gc-sub");
-    if(sub){
-      sub.textContent = sub.textContent.replace(/\d+\s*个景点\s*$/, cardList(sec).length + " 个景点");
-    }
+    if(!sub) return;
+    /* 片区随增删重算：新加入的景点可能来自别的片区，只改数量会让列表与卡片对不上 */
+    const areas = [];
+    cardList(sec).forEach(card => {
+      const meta = card.querySelector(".gc-meta");
+      const hit = meta && /片区：([^｜]+)/.exec(meta.textContent);
+      if(!hit) return;
+      const area = hit[1].trim();
+      if(area && areas.indexOf(area) < 0) areas.push(area);
+    });
+    const keep = /本线时长：([^｜]*)/.exec(sub.textContent);
+    const hours = (keep ? keep[1].trim() : "") || sec._gcHours || "";
+    const count = cardList(sec).length;
+    const parts = [];
+    if(areas.length) parts.push("片区：" + areas.join("、"));
+    /* 清空后不再显示本线时长：没有任何景点时它已经没有意义，补回景点后自动还原 */
+    if(hours && count) parts.push("本线时长：" + hours);
+    parts.push(count + " 个景点");
+    sub.textContent = parts.join(" ｜ ");
+    syncCleared(sec);
   }
   /* ---- 组内拖动排序：按住每行左侧把手上下拖动，松手后重编号；仅当页生效 ---- */
   const cardsMount = document.getElementById("guideCardsMount");
@@ -1076,7 +1180,10 @@ __GUIDE_CARDS_CSS__
       card.classList.remove("is-dragging");
       try{ handle.releasePointerCapture(e.pointerId); }catch(err){}
       const owner = grid.closest(".gc-route");
-      if(moved && owner) renumber(owner);
+      if(moved && owner){
+        renumber(owner);
+        updateGroupBtns(owner);
+      }
     }
     window.addEventListener("pointerup", endRowDrag);
     window.addEventListener("pointercancel", endRowDrag);
@@ -1098,7 +1205,10 @@ __GUIDE_CARDS_CSS__
         grid.insertBefore(next, card);
       }
       const owner = grid.closest(".gc-route");
-      if(owner) renumber(owner);
+      if(owner){
+        renumber(owner);
+        updateGroupBtns(owner);
+      }
       handle.focus();
     });
   }
@@ -1118,64 +1228,140 @@ __GUIDE_CARDS_CSS__
         if(owner){
           renumber(owner);
           updateSub(owner);
+          updateGroupBtns(owner);
           if(owner._gcPicker && !owner._gcPicker.hidden) fillPicker(owner);
         }
       });
       card.appendChild(del);
     });
   }
+  /* 已出现在任一线路组里的景点：候选要排掉这些，避免同一景点被两组重复引用，
+     也避免把某组的卡片「搬」到别组导致原组少一个景点 */
+  function presentNames(){
+    const names = new Set();
+    blocks.forEach(sec => cardList(sec).forEach(card => {
+      const name = cardName(card);
+      if(name) names.add(name);
+    }));
+    return names;
+  }
   function fillPicker(sec){
     const box = sec._gcPicker;
     if(!box) return;
-    const present = new Set(cardList(sec).map(cardName));
+    const taken = presentNames();
     const q = (box.querySelector(".gc-picker-q").value || "").trim().toLowerCase();
     const list = box.querySelector(".gc-picker-list");
     list.textContent = "";
-    const candidates = Array.from(spotPool.keys()).filter(name => {
-      return !present.has(name) && (!q || name.toLowerCase().indexOf(q) >= 0);
+    const candidates = allSpots.filter(spot => {
+      return !taken.has(spot.name) && (!q || spot.name.toLowerCase().indexOf(q) >= 0);
     });
     if(!candidates.length){
       const empty = document.createElement("p");
       empty.className = "gc-empty";
-      empty.textContent = q ? "没有匹配的景点" : "没有可添加的景点";
+      empty.textContent = q ? "没有匹配的景点" : "已选线路的景点都在列表里了";
       list.appendChild(empty);
       return;
     }
-    candidates.forEach(name => {
-      const node = spotPool.get(name);
-      const owner = node.closest(".gc-route");
+    candidates.forEach(spot => {
       const item = document.createElement("button");
       item.type = "button";
       item.className = "gc-picker-item";
       const code = document.createElement("span");
       code.className = "gc-picker-code";
-      code.textContent = owner ? (owner.getAttribute("data-route") || "") : "";
+      code.textContent = spot.routes[0] || "";
       const label = document.createElement("span");
       label.className = "gc-picker-name";
-      label.textContent = name;
+      label.textContent = spot.name;
       item.appendChild(code);
       item.appendChild(label);
-      item.addEventListener("click", () => moveSpot(name, sec));
+      item.title = (spot.routes[0] ? spot.routes[0] + " · " : "") +
+        (spot.type || "景点") + "（加入后仅本页生效）";
+      item.addEventListener("click", () => addSpot(spot, sec));
       list.appendChild(item);
     });
   }
-  /* 把某个景点从原组移到目标组：避免同一景点在两组里重复出现 */
-  function moveSpot(name, target){
-    const card = spotPool.get(name);
+  /* 用页内数据新建一张卡片：结构与生成器产出的卡片保持一致；
+     图片不在页面内补下载（产物为离线单文件），统一给「配图未载入」占位 */
+  function buildCard(spot){
+    const card = document.createElement("article");
+    card.className = "gc-card";
+    const head = document.createElement("div");
+    head.className = "gc-card-h";
+    const drag = document.createElement("button");
+    drag.type = "button";
+    drag.className = "gc-drag";
+    drag.title = "拖动排序（↑↓ 也可调整）";
+    drag.setAttribute("aria-label", "拖动排序：" + spot.name);
+    drag.innerHTML = '<svg viewBox="0 0 10 16" aria-hidden="true">' +
+      '<circle cx="3" cy="3" r="1.2"/><circle cx="7" cy="3" r="1.2"/>' +
+      '<circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/>' +
+      '<circle cx="3" cy="13" r="1.2"/><circle cx="7" cy="13" r="1.2"/></svg>';
+    const num = document.createElement("span");
+    num.className = "gc-num";
+    const title = document.createElement("h3");
+    title.textContent = spot.name;
+    head.appendChild(drag);
+    head.appendChild(num);
+    head.appendChild(title);
+    const meta = document.createElement("div");
+    meta.className = "gc-meta";
+    meta.textContent = [
+      spot.type ? "类型：" + spot.type : "",
+      spot.area ? "片区：" + spot.area : ""
+    ].filter(Boolean).join(" ｜ ");
+    const review = document.createElement("p");
+    review.className = "gc-review";
+    review.textContent = spot.desc ||
+      "由「+」从" + (spot.routes[0] || "其他线路") + "加入本组，可按需补充介绍。";
+    const nopic = document.createElement("div");
+    nopic.className = "gc-nopic";
+    nopic.textContent = "配图未随页面内新增载入";
+    card.appendChild(head);
+    card.appendChild(meta);
+    card.appendChild(review);
+    card.appendChild(nopic);
+    return card;
+  }
+  /* 添加 = 新造一条卡片，不移动原组节点：原组数据不受影响 */
+  function addSpot(spot, target){
     const grid = target.querySelector(".gc-grid");
-    if(!card || !grid) return;
-    const from = card.closest(".gc-route");
-    grid.appendChild(card);
+    if(!grid) return;
+    grid.appendChild(buildCard(spot));
     addRowControls(target);
     renumber(target);
     updateSub(target);
-    if(from && from !== target){ renumber(from); updateSub(from); }
-    if(target._gcPicker) fillPicker(target);
+    updateGroupBtns(target);
+    fillPicker(target);
   }
   function closePickers(keep){
     blocks.forEach(sec => {
       if(sec._gcPicker && sec._gcPicker !== keep) sec._gcPicker.hidden = true;
     });
+  }
+  /* 面板在组内的位置按可用高度现算：默认朝上展开，上方放不下就翻到按钮下方，
+     并同步收窄 max-height，保证整块面板落在抽屉可视区内且不触发任何滚动 */
+  function placePicker(sec){
+    const box = sec._gcPicker;
+    const btn = sec.querySelector(".gc-add");
+    if(!box || !btn || box.hidden) return;
+    const scroller = document.querySelector(".gd-scroll") || document.scrollingElement;
+    if(!scroller) return;
+    const secRect = sec.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const viewRect = scroller.getBoundingClientRect();
+    const gap = 8;
+    const above = btnRect.top - viewRect.top - gap;
+    const below = viewRect.bottom - btnRect.bottom - gap;
+    const preferUp = above >= 240 || above >= below;
+    const room = Math.max(140, preferUp ? above : below);
+    box.style.maxHeight = Math.min(290, room) + "px";
+    if(preferUp){
+      box.style.top = "auto";
+      box.style.bottom = (secRect.bottom - btnRect.top + gap) + "px";
+    }else{
+      box.style.bottom = "auto";
+      box.style.top = (btnRect.bottom - secRect.top + gap) + "px";
+    }
   }
   function togglePicker(sec){
     const box = sec._gcPicker;
@@ -1185,30 +1371,65 @@ __GUIDE_CARDS_CSS__
     box.hidden = !willOpen;
     if(willOpen){
       fillPicker(sec);
-      box.querySelector(".gc-picker-q").focus();
+      placePicker(sec);
+      /* 面板是绝对定位的覆盖层：输入框聚焦时浏览器会把面板滚进视口，
+         表现为「点 + 添加景点，整个行程抽屉自己跟着跳」。聚焦带 preventScroll，
+         并把抽屉/页面的滚动位置还原，弹框只是浮在按钮旁边，底部页面不动。 */
+      const scroller = document.querySelector(".gd-scroll");
+      const keepTop = scroller ? scroller.scrollTop : 0;
+      const keepX = window.scrollX || 0, keepY = window.scrollY || 0;
+      const input = box.querySelector(".gc-picker-q");
+      if(input){
+        try{ input.focus({ preventScroll: true }); }catch(err){ input.focus(); }
+      }
+      if(scroller && scroller.scrollTop !== keepTop) scroller.scrollTop = keepTop;
+      if((window.scrollY || 0) !== keepY || (window.scrollX || 0) !== keepX){
+        window.scrollTo(keepX, keepY);
+      }
     }
   }
   blocks.forEach(sec => {
-    cardList(sec).forEach(card => {
-      const name = cardName(card);
-      if(name && !spotPool.has(name)) spotPool.set(name, card);
-    });
+    /* 快照必须早于 addRowControls：快照里不能带页面内注入的「×」控件 */
+    snapshotGroup(sec);
     addRowControls(sec);
+    /* 组标题行右上角「恢复默认 / 清空」：都只作用于本组，不影响其它组与地图 */
     const day = sec.querySelector(".gc-day");
     if(day){
+      const code = sec.getAttribute("data-route") || "本组";
+      const reset = document.createElement("button");
+      reset.type = "button";
+      reset.className = "gc-reset";
+      reset.textContent = "恢复默认";
+      reset.title = "恢复默认：删掉本组在页面内的增删与排序，按原始行程重新排布";
+      reset.setAttribute("aria-label", "恢复默认 " + code + " 行程");
+      reset.addEventListener("click", e => { e.stopPropagation(); resetGroup(sec); });
+      day.appendChild(reset);
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "gc-clear";
+      clear.textContent = "清空";
+      clear.title = "清空本组全部景点（可用「恢复默认」回退）";
+      clear.setAttribute("aria-label", "清空 " + code + " 本组景点");
+      clear.addEventListener("click", e => { e.stopPropagation(); clearGroup(sec); });
+      day.appendChild(clear);
+    }
+    updateGroupBtns(sec);
+    /* 入口放在每组卡片列表的最下方，占满一行；标题行只放线路代号、名称与两个组级按钮 */
+    const grid = sec.querySelector(".gc-grid");
+    if(grid){
       const add = document.createElement("button");
       add.type = "button";
       add.className = "gc-add";
-      add.textContent = "+";
-      add.title = "添加未在本组的景点";
+      add.textContent = "+ 添加景点";
+      add.title = "添加不在已选线路里的景点（含本页未展开的线路）";
       add.setAttribute("aria-label", "为 " + (sec.getAttribute("data-route") || "本组") + " 添加景点");
       add.addEventListener("click", e => { e.stopPropagation(); togglePicker(sec); });
-      day.appendChild(add);
+      grid.insertAdjacentElement("afterend", add);
     }
     const box = document.createElement("div");
     box.className = "gc-picker";
     box.hidden = true;
-    box.innerHTML = '<div class="gc-picker-h"><span>添加到本组</span>' +
+    box.innerHTML = '<div class="gc-picker-h"><span>添加景点到本组</span>' +
       '<button type="button" class="gc-picker-x" aria-label="关闭">×</button></div>' +
       '<input class="gc-picker-q" type="search" placeholder="搜索景点" aria-label="搜索景点">' +
       '<div class="gc-picker-list"></div>';
@@ -1216,6 +1437,12 @@ __GUIDE_CARDS_CSS__
     box.querySelector(".gc-picker-q").addEventListener("input", () => fillPicker(sec));
     sec.appendChild(box);
     sec._gcPicker = box;
+  });
+  /* 窗口尺寸变化时重算已打开面板的朝向与高度，避免翻到可视区外 */
+  window.addEventListener("resize", () => {
+    blocks.forEach(sec => {
+      if(sec._gcPicker && !sec._gcPicker.hidden) placePicker(sec);
+    });
   });
   document.addEventListener("pointerdown", e => {
     blocks.forEach(sec => {
