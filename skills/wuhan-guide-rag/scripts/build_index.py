@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 武汉海辞科技有限公司
 """
-build_index.py — 构建 saig-spu-rag 技能的知识库索引。
+build_index.py — 构建 wuhan-guide-rag 技能的知识库索引。
 
 流程：
   1. 扫描 references/*.md（技能自带的 Markdown 附件）作为唯一数据源，按 UTF-8 读取。
@@ -11,10 +11,10 @@ build_index.py — 构建 saig-spu-rag 技能的知识库索引。
   3. 按 Markdown 标题（`#`）、`【】` 小标题与常见章节标题分块，保留来源文件、
      叶子章节标题与「父级 > 叶子」的章节路径。
   4. 构建章节加权的 Okapi BM25 索引（BM25F 的单字段近似）：
-     section 权重 3.0、正文 1.0，词频按字段加权后合并为一个加权词频。
-  5. 剪枝：停用字不入索引；单字词项中 df/N > 0.6 的近通用字（的/区/汉/大/武…）
+     section 权重 4.5、正文 1.0，词频按字段加权后合并为一个加权词频。
+  5. 剪枝：停用字不入索引；单字词项中 df/N > 0.3 的近通用字（的/区/汉/大/武…）
      直接丢弃——它们在几乎所有块里都出现，只会抬高噪声块的分数。
-  6. 将分块与索引写入 data/chunks.json 与 data/index.json（格式 v2）。
+  6. 将分块与索引写入 data/chunks.json 与 data/index.json（格式 v3）。
 
 运行一次即可，运行期检索不再依赖原始文件（技能可独立分发）。
 分词实现统一由 tokenizer.py 提供，构建期与运行期必须是同一种模式。
@@ -254,7 +254,7 @@ def build_bm25(chunks, mode: str):
 # 4. 主流程
 # ---------------------------------------------------------------------------
 def main():
-    parser = argparse.ArgumentParser(description="构建 saig-spu-rag 知识库索引")
+    parser = argparse.ArgumentParser(description="构建 wuhan-guide-rag 知识库索引")
     parser.add_argument(
         "--tokenizer", default="char", choices=["char", "jieba"],
         help="分词模式：char（默认，零依赖，随包分发）或 jieba（需 pip install jieba）",

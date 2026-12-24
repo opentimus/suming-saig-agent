@@ -1,6 +1,6 @@
-# jiang-xiao-shu
+# 崽崽（zai-zai）
 
-来自武汉的数命SPU城市AI接待员
+来自武汉的城市AI接待员
 
 ## 类型
 
@@ -8,14 +8,14 @@ Agent 型（单个 AI 专家）
 
 ## 功能
 
-- 知识库检索问答（`saig-spu-rag` 技能）：数命SPU（超级个体单元）定义、能力模型、数命SPU社区，SAIG 国际AI大赛赛制/报名/时间安排，以及《武汉概览》中的武汉地理、人口、经济、产业、文旅等城市背景与单景点详情、玩法、讲解词——统一由本地章节加权 BM25 知识库检索承接，检索结果仅供内部核对，对用户自然作答、不展示来源。
+- 知识库检索问答（`wuhan-guide-rag` 技能）：《武汉概览》中的武汉地理、人口、经济、产业、历史、交通、文旅等城市背景，以及《2026武汉旅游产品手册》中的单景点详情、玩法、讲解词与主题游内容——统一由本地章节加权 BM25 知识库检索承接，检索结果仅供内部核对，对用户自然作答、不展示来源；超出资料范围的问题如实说明未覆盖。
 - 武汉导览（`wuhan-guide` 技能）：单页双视图——离线交互地图（页面 + 同目录底图两个文件，含可拖动平移的手绘底图 + 由 `spots.json` 驱动的「编号 + 名称」DOM 景点标签 + G1–G9 多选线路筛选；右上角「编辑景点」可拖动定位、点击空白新增、点选改名称／类型／简介／所属线路或删除，改动保存在本机浏览器并可导出／导入 JSON；底部行程区固定展开、不可折叠：全景导览时显示引导占位，线路查询时按 G1–G9 每组一张卡片、组内紧凑单列列出景点，上方筛选与卡片一一联动，每组右上角「+」可加景点、每行「×」可删景点）与武汉几日游／线路代号／景点反查／行程单查询（同名单页底部行程面板按 G 分组铺开行程卡片）。两种模式共用同一个 `wuhan-guide.html`，同名覆盖、各自只执行一次脚本。
 
 > 点到点导航、实时路况、驾车/公交具体走法不在本专家能力范围内。
 
 ## 使用示例
 
-- 介绍一下数命SPU社区
+- 介绍一下武汉长江大桥
 - 介绍一下武汉磨山景区
 - 武汉玩一天怎么玩
 - 武汉全景导览
@@ -33,9 +33,9 @@ Agent 型（单个 AI 专家）
 ```
 <repo>/                             # 仓库根目录（安装时整体作为插件目录）
 ├── .codebuddy-plugin/plugin.json   # 插件清单：声明 1 个 agent 与 2 个 skill
-├── agents/jiang-xiao-shu.md       # 唯一的 agent 定义（路由与回答档位）
+├── agents/zai-zai.md               # 唯一的 agent 定义（路由与回答档位）
 ├── skills/                         # 每个子目录是一个可独立安装的技能
-│   ├── saig-spu-rag/               # 知识库检索：数命SPU/社区、SAIG 大赛、《武汉概览》本地 BM25 RAG
+│   ├── wuhan-guide-rag/            # 知识库检索：《武汉概览》与《2026武汉旅游产品手册》本地 BM25 RAG
 │   └── wuhan-guide/                # 武汉导览：离线地图 + 行程卡片
 ├── tools/                          # 仓库级维护脚本（不随技能安装）
 ├── avatars/expert.png
@@ -44,14 +44,14 @@ Agent 型（单个 AI 专家）
 
 ## 安装
 
-把这个仓库整体作为插件目录安装，目录名保持 `jiang-xiao-shu`（与 `.codebuddy-plugin/plugin.json`
+把这个仓库整体作为插件目录安装，目录名保持 `zai-zai`（与 `.codebuddy-plugin/plugin.json`
 的 `name`、`agentName` 一致）。各宿主的插件根目录以自身文档为准，常见位置：
 
 ```bash
 # CodeBuddy 插件目录
-cp -R . "$HOME/.codebuddy/plugins/jiang-xiao-shu"
+cp -R . "$HOME/.codebuddy/plugins/zai-zai"
 # WorkBuddy marketplace 插件目录
-cp -R . "$HOME/.workbuddy/plugins/marketplaces/my-experts/plugins/jiang-xiao-shu"
+cp -R . "$HOME/.workbuddy/plugins/marketplaces/my-experts/plugins/zai-zai"
 ```
 
 `plugin.json` 里的 `agents` / `skills` 都是相对本目录的路径，宿主加载插件后按清单自动发现
@@ -82,7 +82,7 @@ WorkBuddy 的专家包就是插件目录本身的 zip：**zip 根目录下直接
 不要多套一层文件夹，也不要带 `.DS_Store`、`__MACOSX`。用脚本打包可自动完成这些约定：
 
 ```bash
-python3 tools/pack_expert.py            # → dist/jiang-xiao-shu-<version>.zip
+python3 tools/pack_expert.py            # → dist/zai-zai-<version>.zip
 python3 tools/pack_expert.py --list     # 只列出将被打包的文件
 python3 tools/pack_expert.py --out /tmp/x.zip
 ```

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 武汉海辞科技有限公司
-"""tokenizer.py — saig-spu-rag 构建期与运行期共用的唯一分词实现。
+"""tokenizer.py — wuhan-guide-rag 构建期与运行期共用的唯一分词实现。
 
 索引与查询必须使用同一种切分方式，否则词表错位、检索静默劣化。因此：
 
@@ -43,11 +43,11 @@ INTENT_PHRASES = tuple(sorted({
 }, key=len, reverse=True))
 
 # 口语到书面语的别名扩展：(查询中的说法) -> [补充检索词]，补充词权重 0.6
+# 只保留武汉文旅/地情场景的别名；大赛、社区等已不在知识库覆盖范围内
 ALIASES = {
     "门票": ["票价", "开放时间"],
     "票价": ["门票"],
-    "报名": ["参赛", "申请"],
-    "赛制": ["比赛", "赛程"],
+    "预约": ["开放时间", "票务"],
     "好吃": ["美食", "小吃", "过早"],
     "好玩": ["游玩", "景点", "打卡"],
     "小孩": ["亲子", "儿童"],
@@ -91,7 +91,7 @@ def _normalize(text: str) -> str:
 
 
 def normalize_text(text: str) -> str:
-    """NFKC + 小写，供检索侧做短语加成与整句子串兜底。"""
+    """NFKC + 小写，供检索侧做整句子串兜底。"""
     return _normalize(text)
 
 

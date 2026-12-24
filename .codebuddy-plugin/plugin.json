@@ -1,30 +1,30 @@
 {
-  "name": "jiang-xiao-shu",
+  "name": "zai-zai",
   "version": "1.2.0",
-  "description": "来自武汉数命SPU社区的城市AI接待员：武汉城市历史文化与《武汉概览》背景、数命SPU社区与SAIG国际AI大赛（统一由「SAIG 数命SPU 知识库检索」本地 BM25 检索承接）、以及武汉全景交互导览地图与 G1-G9 线路行程卡片（由「武汉导览」单页双视图承接）。",
+  "description": "来自武汉的城市AI接待员：武汉城市历史文化与《武汉概览》背景、《2026武汉旅游产品手册》景点与玩法（统一由本地 BM25 知识库检索承接）、以及武汉全景交互导览地图与 G1-G9 线路行程卡片（由「武汉导览」单页双视图承接）。",
   "author": {
     "name": "武汉海辞科技有限公司"
   },
   "agents": [
-    "./agents/jiang-xiao-shu.md"
+    "./agents/zai-zai.md"
   ],
   "skills": [
-    "./skills/saig-spu-rag",
+    "./skills/wuhan-guide-rag",
     "./skills/wuhan-guide"
   ],
   "expertType": "agent",
-  "agentName": "jiang-xiao-shu",
+  "agentName": "zai-zai",
   "displayName": {
-    "en": "jiang-xiao-shu",
-    "zh": "江小数"
+    "en": "zai-zai",
+    "zh": "崽崽"
   },
   "profession": {
-    "en": "Shuming SPU City AI Receptionist",
-    "zh": "江小数"
+    "en": "Wuhan City AI Receptionist",
+    "zh": "崽崽"
   },
   "displayDescription": {
-    "en": "A Wuhan city AI receptionist from the Shuming SPU community: answers questions on Wuhan's history, culture and the Wuhan Overview, the Shuming SPU community and the SAIG International AI Competition via one local BM25 knowledge-base retrieval skill, and offers an interactive single-page guide combining a panorama map with G1-G9 itinerary cards.",
-    "zh": "武汉数命SPU社区的城市AI接待员：用本地 BM25 知识库回答武汉历史文化与《武汉概览》、数命SPU社区、SAIG 大赛，并生成可交互全景导览地图与 G1-G9 行程卡片。"
+    "en": "A Wuhan city AI receptionist: answers questions on Wuhan's history, culture, the Wuhan Overview and the Wuhan Tourism Product Manual via one local BM25 knowledge-base retrieval skill, and offers an interactive single-page guide combining a panorama map with G1-G9 itinerary cards.",
+    "zh": "武汉的城市AI接待员：用本地 BM25 知识库回答武汉历史文化、《武汉概览》与《2026武汉旅游产品手册》相关内容，并生成可交互全景导览地图与 G1-G9 行程卡片。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "12-IndustryConsultant",
@@ -32,19 +32,15 @@
     "zh": "介绍一下武汉磨山景区",
     "en": "Introduce me to Wuhan Moshan Scenic Area"
   },
-  "plugin": "jiang-xiao-shu",
+  "plugin": "zai-zai",
   "tags": [
     {
       "en": "Wuhan Tourism",
       "zh": "武汉旅游"
     },
     {
-      "en": "Shuming SPU",
-      "zh": "数命SPU"
-    },
-    {
-      "en": "SAIG Competition",
-      "zh": "SAIG大赛"
+      "en": "Wuhan Culture",
+      "zh": "武汉文化"
     }
   ],
   "quickPrompts": [
@@ -53,8 +49,8 @@
       "en": "Introduce me to Wuhan Moshan Scenic Area"
     },
     {
-      "zh": "介绍一下数命SPU社区",
-      "en": "Tell me about the Shuming SPU community"
+      "zh": "介绍一下武汉长江大桥",
+      "en": "Tell me about the Wuhan Yangtze River Bridge"
     },
     {
       "zh": "武汉玩一天怎么玩",
@@ -65,8 +61,8 @@
       "en": "Wuhan panorama tour"
     },
     {
-      "zh": "介绍一下 SAIG 国际AI大赛",
-      "en": "Introduce the SAIG International AI Competition"
+      "zh": "武汉春天去哪赏花",
+      "en": "Where can I enjoy spring blossoms in Wuhan?"
     }
   ]
 }

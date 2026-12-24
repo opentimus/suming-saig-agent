@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 武汉海辞科技有限公司
-"""saig-spu-rag 检索回归评测工具。
+"""wuhan-guide-rag 检索回归评测工具。
 
-按评测集逐条调用真实 CLI（`skills/saig-spu-rag/scripts/retrieve.py`），
+按评测集逐条调用真实 CLI（`skills/wuhan-guide-rag/scripts/retrieve.py`），
 统计 Recall@1/3/5、MRR@5 与越界问句的误答率，并支持与历史报告对比：
 
     python3 tools/eval_rag.py                                  # 跑评测并打印摘要
-    python3 tools/eval_rag.py --save tools/eval/baseline_v1.json  # 固化基线报告
-    python3 tools/eval_rag.py --compare tools/eval/baseline_v1.json tools/eval/current.json
+    python3 tools/eval_rag.py --save tools/eval/baseline.json     # 固化基线报告
+    python3 tools/eval_rag.py --compare tools/eval/baseline.json tools/eval/current.json
 
 走子进程而不是 import，是为了测到生产路径（含索引加载与 JSON 输出）。
 """
@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RETRIEVE = ROOT / "skills" / "saig-spu-rag" / "scripts" / "retrieve.py"
+RETRIEVE = ROOT / "skills" / "wuhan-guide-rag" / "scripts" / "retrieve.py"
 DEFAULT_SET = ROOT / "tools" / "eval" / "rag_eval_set.json"
 DEFAULT_TOP_K = 5
 
@@ -222,7 +222,7 @@ def compare(old_path: Path, new_path: Path) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="saig-spu-rag 检索回归评测")
+    parser = argparse.ArgumentParser(description="wuhan-guide-rag 检索回归评测")
     parser.add_argument("--set", default=str(DEFAULT_SET), help="评测集路径")
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K, help="每条问句取前 k 条")
     parser.add_argument("--save", default="", help="把完整报告写入该路径")
@@ -249,7 +249,7 @@ def main() -> int:
         "engine": {
             "retrieve": str(RETRIEVE.relative_to(ROOT)),
             "retrieve_sha256": sha256(RETRIEVE),
-            "index_sha256": sha256(ROOT / "skills" / "saig-spu-rag" / "data" / "index.json"),
+            "index_sha256": sha256(ROOT / "skills" / "wuhan-guide-rag" / "data" / "index.json"),
         },
         "metrics": result["metrics"],
         "records": result["records"],

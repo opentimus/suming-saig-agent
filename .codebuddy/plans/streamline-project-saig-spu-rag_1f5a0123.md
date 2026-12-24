@@ -42,11 +42,11 @@ todos:
 
 ## 用户需求
 
-将「数命SPU城市AI接待员」项目整体精简为两个技能：保留新整合的检索技能 `saig-spu-rag`（本地 BM25 RAG，覆盖 SPU/数命SPU社区/SAIG大赛/《武汉概览》背景）与地图线路技能 `wuhan-guide`；删除其余四个基于 Dify 的旧技能目录，并移除随之失效的共享工具脚本与校验，使项目结构、清单、Agent 路由与文档保持一致、无死代码。
+将「武汉城市AI接待员」项目整体精简为两个技能：保留新整合的检索技能 `saig-spu-rag`（本地 BM25 RAG，覆盖 SPU/AI社区/SAIG大赛/《武汉概览》背景）与地图线路技能 `wuhan-guide`；删除其余四个基于 Dify 的旧技能目录，并移除随之失效的共享工具脚本与校验，使项目结构、清单、Agent 路由与文档保持一致、无死代码。
 
 ## 核心特性
 
-- 删除 `saig-intro`、`shuming-spu-intro`、`wuhan-intro`、`wuhan-scenic-intro` 四个旧技能目录及其全部子文件。
+- 删除 `saig-intro`、`wuhan-spu-intro`、`wuhan-intro`、`wuhan-scenic-intro` 四个旧技能目录及其全部子文件。
 - 删除仅被旧技能使用的共享工具：`tools/dify_client.py`、`tools/sync_dify_client.py`。
 - 将 `tools/gen_route_docs.py` 精简为只生成 `wuhan-guide` 的 `route_codes.md`（移除已失效的 `route_overview.md` 生成逻辑）。
 - 从 `tools/pack_expert.py` 移除「Dify 副本」前置校验。
@@ -102,7 +102,7 @@ flowchart LR
 ## 目录结构
 
 ```
-suming-saig-agent/
+wuhan-city-agent/
 ├── .codebuddy-plugin/
 │   └── plugin.json              # [MODIFY] skills 改为 [saig-spu-rag, wuhan-guide]；同步 description/displayDescription/tags/quickPrompts
 ├── agents/
@@ -111,7 +111,7 @@ suming-saig-agent/
 │   ├── saig-spu-rag/            # [KEEP] 整合检索技能（含 data/scripts/references）
 │   ├── wuhan-guide/             # [KEEP] 地图/线路技能；[MODIFY] SKILL.md 交接表指向 saig-spu-rag
 │   ├── saig-intro/              # [DELETE] 整个目录
-│   ├── shuming-spu-intro/       # [DELETE] 整个目录
+│   ├── wuhan-spu-intro/       # [DELETE] 整个目录
 │   ├── wuhan-intro/             # [DELETE] 整个目录
 │   └── wuhan-scenic-intro/      # [DELETE] 整个目录
 ├── tools/
@@ -128,5 +128,5 @@ suming-saig-agent/
 
 - 删除目录用 `rm -rf` 而非逐文件，避免遗漏子文件导致校验/打包残留。
 - `gen_route_docs.py` 移除 `OVERVIEW_DOC` 与 `_overview()` 后，需同步删除顶部注释中「两份线路参考文档」的相关描述，避免文档与代码不符。
-- `jing-xiao-wu.md` 的「输出规范」来源标注：原「武汉知识库（地方志）/武汉景区知识库/数命SPU知识库/SAIG大赛知识库」统一改为 saig-spu-rag 的「数命SPU知识库/《武汉概览》」来源口径，保持与 SKILL.md 一致。
+- `jing-xiao-wu.md` 的「输出规范」来源标注：原「武汉知识库（地方志）/武汉景区知识库/AI知识库/SAIG大赛知识库」统一改为 saig-spu-rag 的「AI知识库/《武汉概览》」来源口径，保持与 SKILL.md 一致。
 - 所有改动遵循现有 SPDX 许可头与相对路径约定（`skills/<name>/...`），不写死用户目录。

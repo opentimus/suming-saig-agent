@@ -32,14 +32,14 @@ todos:
 
 ## 用户需求
 
-- 将 saig-spu-rag 的知识库数据源改为 `references/` 下新提供的 4 份 Markdown 附件（数命SPU说明.md、数命SPU社区说明.md、SAIG数命SPU国际AI大赛说明.md、武汉概览.md），直接引用这些 .md 文件。
+- 将 saig-spu-rag 的知识库数据源改为 `references/` 下新提供的 4 份 Markdown 附件（AI概念说明.md、社区说明.md、SAIG大赛说明.md、武汉概览.md），直接引用这些 .md 文件。
 - 禁止读取或依赖 `references/sources.md`，并移除与其相关的所有引用与生成逻辑。
 - 技能要可自包含地对外发布：只用相对路径，不出现 `/Users/...` 绝对路径，不依赖 macOS 专有抽取工具（textutil/pdftotext/pdfinfo）。
 - 保持现有检索脚本的调用方式与输出字段稳定，避免破坏 Agent 既有路由调用。
 
 ## 产品概述
 
-saig-spu-rag 是「城市AI接待员」的本地知识库检索技能，覆盖数命SPU/社区、SAIG 国际AI大赛与《武汉概览》背景，运行期快速返回带来源与章节的证据块，供作答引用、避免编造。
+saig-spu-rag 是「城市AI接待员」的本地知识库检索技能，覆盖AI/社区、SAIG 国际AI大赛与《武汉概览》背景，运行期快速返回带来源与章节的证据块，供作答引用、避免编造。
 
 ## 核心特性
 
@@ -64,7 +64,7 @@ saig-spu-rag 是「城市AI接待员」的本地知识库检索技能，覆盖�
 
 - 预处理：剥离 `![alt](url)` 图片语法；将 `[text](url)` 还原为 `text`（保留官方 URL 文本）。
 - 章节识别在现有 `【】`/`第X章/节`/数字标题之外，新增 `^#{1,6}\s+` 标题（去 # 前缀）。
-- 整篇无标题时，以文件名去扩展名作为 `section`（如「数命SPU说明」）。
+- 整篇无标题时，以文件名去扩展名作为 `section`（如「AI说明」）。
 - 沿用 `CHUNK_SIZE=520` 与超长句级重叠 1 句的滚动分块；chunk 字段保持 `source/section/page/text`，`page` 恒为 `None`。
 
 3. 保持 BM25 索引结构与 `retrieve.py` 输出 `id/source/section/page/score/text` 不变；`retrieve.py` 仅更新 docstring，说明 md 无页码。
@@ -89,9 +89,9 @@ saig-spu-rag 是「城市AI接待员」的本地知识库检索技能，覆盖�
 skills/saig-spu-rag/
 ├── SKILL.md                        # [MODIFY] 数据源/引用口径改为 references/*.md，移除 sources.md、docx/pdf、页码表述
 ├── references/
-│   ├── 数命SPU说明.md              # [KEEP] 数据源
-│   ├── 数命SPU社区说明.md          # [KEEP] 数据源
-│   ├── SAIG数命SPU国际AI大赛说明.md # [KEEP] 数据源
+│   ├── AI概念说明.md              # [KEEP] 数据源
+│   ├── 社区说明.md          # [KEEP] 数据源
+│   ├── SAIG大赛说明.md # [KEEP] 数据源
 │   ├── 武汉概览.md                 # [KEEP] 数据源
 │   └── sources.md                  # [DELETE] 旧清单（含失效绝对路径）
 ├── scripts/

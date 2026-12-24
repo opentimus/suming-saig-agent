@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_MAP = ROOT / "skills" / "wuhan-guide" / "scripts" / "show_map.py"
 SKILL_ROUTE = ROOT / "skills" / "wuhan-guide" / "scripts" / "query_route.py"
-RAG_SCRIPTS = ROOT / "skills" / "saig-spu-rag" / "scripts"
+RAG_SCRIPTS = ROOT / "skills" / "wuhan-guide-rag" / "scripts"
 RAG_RETRIEVE = RAG_SCRIPTS / "retrieve.py"
 SNAPSHOT = ROOT / "tools" / "route_snapshot.json"
 MAP_IMAGE = ROOT / "skills" / "wuhan-guide" / "assets" / "wuhan-guide-map.jpg"
@@ -42,9 +42,9 @@ MAP_TEMPLATE = ROOT / "skills" / "wuhan-guide" / "assets" / "wuhan-guide-map.htm
 REPORT_DEFAULT = ROOT / "tools" / "perf" / "baseline.json"
 
 DOC_FILES = (
-    "agents/jiang-xiao-shu.md",
+    "agents/zai-zai.md",
     "skills/wuhan-guide/SKILL.md",
-    "skills/saig-spu-rag/SKILL.md",
+    "skills/wuhan-guide-rag/SKILL.md",
     "README.md",
 )
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 武汉海辞科技有限公司
 """
-retrieve.py — saig-spu-rag 技能的运行时检索入口。
+retrieve.py — wuhan-guide-rag 技能的运行时检索入口。
 
 用法：
     python3 scripts/retrieve.py "你的查询" [top_k]
@@ -17,7 +17,7 @@ Markdown 数据源无页码，page 恒为 null。
   1. 查询侧先剥离意图词/疑问词（介绍/一下/什么/怎么/多少…），再做别名扩展；
      单个汉字权重 0.2、内容词 1.0、别名扩展词 0.6，避免虚词把结果带偏。
   2. 章节加权 BM25（索引里 section 权重 4.5、正文 1.0），标题命中比正文更值钱。
-  3. 覆盖度过滤：命中词权重之和不足查询总权重 30% 的块直接丢弃（降噪主力）。
+  3. 覆盖度过滤：命中词权重之和不足查询总权重 40% 的块直接丢弃（降噪主力）。
      分母只算用户原话的词，别名扩展词不参与，否则会误杀只命中关键原词的块。
   4. 同一 (source, section) 去重，并按来源软配额挑选，避免单一大文档挤掉其余文档。
   5. 全部落空时再尝试「原句出现在标题/正文」的兜底；仍无命中就返回空数组，
@@ -40,7 +40,7 @@ CHUNKS_PATH = os.path.join(SKILL_DIR, "data", "chunks.json")
 INDEX_PATH = os.path.join(SKILL_DIR, "data", "index.json")
 
 INDEX_VERSION = 3
-MIN_COVERAGE = 0.30        # 命中词权重占查询总权重的最低比例（评测集上调定）
+MIN_COVERAGE = 0.40        # 命中词权重占查询总权重的最低比例（两份武汉语料上调定，兼顾召回与越界零误报）
 SOURCE_QUOTA_RATIO = 0.6   # 单来源在首轮最多占 top_k 的比例
 FALLBACK_SCORE = 0.5       # 原句兜底命中的占位分（不参与与 BM25 的比较）
 
@@ -114,7 +114,7 @@ def _dedupe_and_quota(ranked, chunks, top_k):
 
 
 def bm25_search(query, chunks, idx, top_k):
-    """章节加权 BM25 + 短语加成 + 覆盖度过滤；无命中返回 []。"""
+    """章节加权 BM25 + 覆盖度过滤；无命中返回 []。"""
     mode = idx.get("tokenizer", tk.MODE_CHAR)
     terms = tk.query_terms(query, mode)
     if not terms:
@@ -122,8 +122,8 @@ def bm25_search(query, chunks, idx, top_k):
 
     N = idx["N"]
     avgdl = idx["avgdl"] or 1.0
-    k1 = idx.get("k1", 1.2)
-    b = idx.get("b", 0.6)
+    k1 = idx.get("k1", 1.5)
+    b = idx.get("b", 0.75)
     postings = idx["postings"]
     doc_len = idx["doc_len"]
 

@@ -154,7 +154,7 @@ flowchart LR
 本次为「新建合并技能 + 删除两个旧技能 + 同步全部注册与路由文档」，涉及文件如下。
 
 ```
-/Users/wanbarry/suming-saig-agent/
+/Users/wanbarry/wuhan-city-agent/
 ├── skills/
 │   └── wuhan-guide/                                   # [NEW] 合并后的唯一技能目录，承接全景导览与线路查询两类意图
 │       ├── SKILL.md                                    # [NEW] 单一 frontmatter（name: wuhan-guide、双意图触发语与示例）+ 双模式工作流；明确「导览零接口只给路径+清单」「线路一次调用同时出 stdout 与同名单页」「接口失败不得凭记忆补写」「G1–G9 本地筛选与行程抽屉的边界」；资源节指向下列文件

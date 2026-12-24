@@ -67,7 +67,7 @@ todos:
 
 - 不要删除 `.hotspot:focus-visible{outline:2px solid #df8e2e}`，键盘可达性依赖它。
 - 不要改动 `.hotspot.is-dimmed` 与 `.hotspot.is-matched` 相关规则。
-- 修改后必须用 `show_map.py --out /Users/wanbarry/suming-saig-agent/wuhan-guide.html` 重新生成产物，模板改动才会生效。
+- 修改后必须用 `show_map.py --out /Users/wanbarry/wuhan-city-agent/wuhan-guide.html` 重新生成产物，模板改动才会生效。
 - 验收时用 `getComputedStyle(pin, "::before").boxShadow` 断言悬停为 `none`、`.is-active` 仍有光晕；同时确认景点仍为 18 个、console 无报错。
 
 ## 目录结构
