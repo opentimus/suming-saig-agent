@@ -1,7 +1,7 @@
 {
   "name": "zai-zai",
   "version": "1.2.0",
-  "description": "来自武汉的城市AI接待员：武汉城市历史文化与《武汉概览》背景、《2026武汉旅游产品手册》景点与玩法（统一由本地 BM25 知识库检索承接）、以及武汉全景交互导览地图与 G1-G9 线路行程卡片（由「武汉导览」单页双视图承接）。",
+  "description": "来自武汉的城市AI接待员：武汉城市历史文化与《武汉概览》背景、《2026武汉旅游产品手册》景点与玩法（统一由本地 BM25 知识库检索承接）、武汉十座老建筑的线索辨认与故事讲解，以及武汉全景交互导览地图与 G1-G9 线路行程卡片（由「武汉导览」单页双视图承接）。",
   "author": {
     "name": "武汉海辞科技有限公司"
   },
@@ -10,7 +10,8 @@
   ],
   "skills": [
     "./skills/wuhan-guide-rag",
-    "./skills/wuhan-guide"
+    "./skills/wuhan-guide",
+    "./skills/wuhan-rag"
   ],
   "expertType": "agent",
   "agentName": "zai-zai",
@@ -23,8 +24,8 @@
     "zh": "崽崽"
   },
   "displayDescription": {
-    "en": "A Wuhan city AI receptionist: answers questions on Wuhan's history, culture, the Wuhan Overview and the Wuhan Tourism Product Manual via one local BM25 knowledge-base retrieval skill, and offers an interactive single-page guide combining a panorama map with G1-G9 itinerary cards.",
-    "zh": "武汉的城市AI接待员：用本地 BM25 知识库回答武汉历史文化、《武汉概览》与《2026武汉旅游产品手册》相关内容，并生成可交互全景导览地图与 G1-G9 行程卡片。"
+    "en": "A Wuhan city AI receptionist: answers questions on Wuhan's history, culture, the Wuhan Overview and the Wuhan Tourism Product Manual via one local BM25 knowledge-base retrieval skill, tells the stories of ten historic Wuhan buildings, and offers an interactive single-page guide combining a panorama map with G1-G9 itinerary cards.",
+    "zh": "武汉的城市AI接待员：用本地 BM25 知识库回答武汉历史文化、《武汉概览》与《2026武汉旅游产品手册》相关内容，讲武汉十座老建筑的故事，并生成可交互全景导览地图与 G1-G9 行程卡片。"
   },
   "avatar": "avatars/expert.png",
   "categoryId": "12-IndustryConsultant",
@@ -63,6 +64,10 @@
     {
       "zh": "武汉春天去哪赏花",
       "en": "Where can I enjoy spring blossoms in Wuhan?"
+    },
+    {
+      "zh": "武汉这十座老建筑分别叫什么？",
+      "en": "What are the ten historic buildings in Wuhan?"
     }
   ]
 }
