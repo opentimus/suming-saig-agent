@@ -8,6 +8,8 @@ __pycache__/
 # 生成产物：由 skills/wuhan-guide/scripts/show_map.py / query_route.py 输出
 /wuhan-guide.html
 /wuhan-guide-map.jpg
+# 景点视频随页面同目录输出，源文件在 skills/wuhan-guide/assets/ 下
+/*.mp4
 
 # 打包分享产物（见 README「打包分享」，由 tools/pack_expert.py 生成）
 *.zip

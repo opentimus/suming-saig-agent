@@ -2,7 +2,7 @@
 
 改景点数据、模板、脚本或页面交互前必读。日常问答与页面生成不需要这份文档。
 
-- 模板 `assets/wuhan-guide-map.html` 是唯一视觉与交互事实源，约 180KB，含内联 GSAP 3.12.5（保留许可头），纯 LF 行尾；底图已外置为同目录的 `assets/wuhan-guide-map.jpg`（1400×1592，JPEG q80，约 850KB）。
+- 模板 `assets/wuhan-guide-map.html` 是唯一视觉与交互事实源，约 180KB，含内联 GSAP 3.12.5（保留许可头），纯 LF 行尾；底图已外置为同目录的 `assets/wuhan-guide-map.jpg`（1408×1680，JPEG，约 554KB）。
   **只许用脚本改，不许手改**：`tools/sync_template_defaults.py --write` 刷新四个默认块，`show_map.py` / `query_route.py` 负责注入与写出；`guide_common.load_template()` 会在读到 CRLF 时直接报错，`.gitattributes` 已把该文件标记为 `-text` 阻止 git 做换行转换。禁止在编辑器里格式化、全选重排或统一行尾。
 - 景点数据唯一事实源是 `assets/spots.json`：`{version:1, spots:[{name,type,desc,x,y,w,area,routes}]}`，数组顺序即编号；`routes` 只写该景点所属的 G 代号。增删景点、改坐标／线路只改这个文件，再依次跑 `tools/sync_template_defaults.py --write`（刷模板默认块）与 `show_map.py --out ...`（生成页面）；热区、线路按钮与页内数据块都由 `guide_common` 生成。
 - `type` / `area` / `desc` 必须是正式文案，不要留 `自定义点位`、`自定义 · 手动新增`、`编辑模式下新增的点位…` 这类编辑器占位值——它们会直接出现在按片区清单、详情弹窗与行程卡片里。`area` 只用既有片区名：`汉口 · 江岸／江汉`、`汉阳 · 龟山／月湖`、`武昌 · 黄鹤楼／长江大桥`、`武昌 · 中南／洪山`、`东湖 · 沙湖`、`光谷 · 南湖`，新增片区需同步确认清单可读性。

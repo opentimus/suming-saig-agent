@@ -2,7 +2,7 @@
 name: wuhan-guide
 display_name: 武汉导览
 display_name_en: Wuhan Guide
-description: 当用户表达「武汉全景导览」或「武汉线路／行程查询」两类意图时使用。全景导览输出离线交互地图 HTML（可拖动手绘底图 + 由 spots.json 驱动的橙金编号 DOM 标签 + G1–G9 多选高亮 + 景点简介弹窗 + 可视化景点编辑模式）与按片区编号清单，零接口调用、零网络请求；线路查询按 G1–G9 代号调用接口，输出结构化文字行程单，并在同一张页面底部的固定行程面板里按 G 分组铺开对应线路的行程卡片。两种模式共用同一份模板与同一个 ASCII 文件名 wuhan-guide.html，同名幂等覆盖，各自只执行一次脚本调用。单个景点详情、城市地情、社区与大赛介绍等检索类问题交给 saig-spu-rag。
+description: 当用户表达「武汉全景导览」或「武汉线路／行程查询」两类意图时使用。全景导览输出离线交互地图 HTML（可拖动手绘底图 + 由 spots.json 驱动的橙金编号 DOM 标签 + G1–G9 多选高亮 + 景点简介弹窗 + 可视化景点编辑模式）与按片区编号清单，零接口调用、零网络请求；线路查询按 G1–G9 代号调用接口，输出结构化文字行程单，并在同一张页面底部的固定行程面板里按 G 分组铺开对应线路的行程卡片。两种模式共用同一份模板与同一个 ASCII 文件名 wuhan-guide.html，同名幂等覆盖，各自只执行一次脚本调用。单个景点详情、城市地情等检索类问题交给 wuhan-guide-rag。
 description_zh: 「武汉全景导览」与「武汉线路／行程查询」的统一入口：一张单页双视图（离线交互地图 + 底部固定行程面板）；导览零接口只给路径与清单，线路一次调用同时产出文字行程单与同名单页；地图支持本地可视化编辑景点。
 description_en: Unified entry for "Wuhan panorama tour" and "Wuhan itinerary query" intents. Emits one offline single-page dual-view deliverable: a data-driven interactive spot map with a local visual editor plus a bottom itinerary drawer. The panorama mode makes zero API calls; the route mode makes exactly one call and writes the same wuhan-guide.html with itinerary cards.
 examples_zh:
@@ -44,9 +44,8 @@ allowed-tools: Bash(python3)
 
 | 情况 | 交给谁 |
 | --- | --- |
-| 单个景点详情、玩法、季节主题、景点对比、讲解词 | `saig-spu-rag` |
-| 城市历史、地理、人口经济等《武汉概览》背景内容 | `saig-spu-rag` |
-| 数命SPU 社区、SAIG 大赛介绍 | `saig-spu-rag` |
+| 单个景点详情、玩法、季节主题、景点对比、讲解词 | `wuhan-guide-rag` |
+| 城市历史、地理、人口经济等《武汉概览》背景内容 | `wuhan-guide-rag` |
 | 点到点导航、实时路况、具体交通走法 | 不在能力范围内，如实说明 |
 
 判断要点：要的是**可操作的地图视图**走 `map`；要的是**线路安排／行程单**走 `route`。两者同时出现时按用户主要诉求择一，不自动串联第二个脚本。
@@ -124,7 +123,7 @@ allowed-tools: Bash(python3)
 - **脚本无会话，修订须整串传参**：每次调用都重新拉接口、重渲染、原子覆盖同名文件；修订时把当前完整行程配置（如 `--days 2 --exclude 龟山公园 --preselect G1,G2`）叠加增量后整串重传，禁止只传增量，也不要假设上次参数被记住。
 - **页面内编辑不持久**：组内增删/拖动仅当页生效（localStorage + baseHash），重新生成即失效；需跨修订保留时把改动回写为生成参数（`--exclude`/`--replace` 等），并在交付时说明「页面内编辑不持久」。
 - **以产物 HTML 为准**：同名覆盖可能遇预览缓存，判断配置是否生效应读取产物 HTML 实际内容（`aria-pressed`、`gc-hidden`、是否仍含已排除景点），不要只看预览面板；必要时用带查询串/新 hash 的预览 URL 打开。
-- `map` 模式无知识库来源；`route` 模式按 `agents/jiang-xiao-shu.md` 的输出规范自然呈现、不暴露内部引用，并说明实时信息边界。
+- `map` 模式无知识库来源；`route` 模式按 `agents/zai-zai.md` 的输出规范自然呈现、不暴露内部引用，并说明实时信息边界。
 
 ## 回答约束
 
@@ -140,7 +139,8 @@ allowed-tools: Bash(python3)
 
 - `assets/spots.json`：景点唯一数据源（名称/类型/简介/坐标/片区/所属线路），数组顺序即编号。
 - `assets/wuhan-guide-map.html`：唯一单页模板，内联热区、线路按钮、数据块与导览占位，无 CDN、无外链，双击或预览即可完整使用。
-- `assets/wuhan-guide-map.jpg`：外置底图（1400×1592 JPEG，约 850KB）；改图须同步模板 `<img class="map-art">` 的 `width`/`height`。
+- `assets/wuhan-guide-map.jpg`：外置底图（1408×1680 JPEG，约 554KB）；改图须同步模板 `<img class="map-art">` 的 `width`/`height`。
+- `assets/huanghelou.mp4`：黄鹤楼景点视频（H.264 1280×720，约 6MB，随页面同目录交付）。模板里 `SPOT_VIDEOS` 按景点名称映射到视频文件：命中时点击该景点不弹详情对话框，而是把它自己的标签变成播放按钮（编号换成播放三角 + 呼吸光环），再点一次弹出播放器；新增视频只需往 `assets/` 放 mp4 并在 `SPOT_VIDEOS` 里登记。
 - `scripts/guide_common.py`：共享渲染契约（数据校验、块注入、原子写），两个入口共用。
 - `scripts/show_map.py`：导览模式入口，零网络、零接口。
 - `scripts/query_route.py`：线路模式入口，一次接口调用 + 缩略图并发预览（带磁盘缓存），产出文字行程单与同名单页。

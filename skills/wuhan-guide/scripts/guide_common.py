@@ -34,6 +34,9 @@ DEFAULT_NAME = "wuhan-guide.html"
 MAP_IMAGE = ASSETS / "wuhan-guide-map.jpg"
 MAP_IMAGE_SRC_RE = re.compile(r'(<img class="map-art"[^>]*?\bsrc=")([^"]*)(")')
 
+# 景点视频：模板按相对文件名引用，产物页面需要同目录的 mp4（缺失时跳过，不阻塞出页）
+SPOT_VIDEOS = tuple(sorted(ASSETS.glob("*.mp4")))
+
 # 注入契约分两类：
 # 1) 单点令牌：CSS 与模式，模板里各出现一次；
 # 2) 带默认内容的块：块内预置默认 18 景点 / 线路按钮 / 内联数据 / 导览占位，
@@ -380,6 +383,14 @@ def render_page(*, cards_css: str, cards_html: str, mode: str,
         # 先落图片再落页面：避免页面已可访问但图片还没写出的短暂破图
         if image_target is not None:
             _write_atomic(image_target, MAP_IMAGE.read_bytes())
+        # 景点视频与页面同目录：模板用相对文件名引用，缺失时静默跳过
+        for video in SPOT_VIDEOS:
+            video_target = path.parent / video.name
+            if video_target.resolve() == video.resolve():
+                continue
+            if _same_file_content(video_target, video):
+                continue
+            _write_atomic(video_target, video.read_bytes())
         # 临时文件 + 原子替换，避免复制中断留下半截 HTML
         _write_atomic(path, html.encode("utf-8"))
     except OSError as exc:
